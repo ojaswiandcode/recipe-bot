@@ -32,8 +32,8 @@ client = genai.Client(api_key=GEMINI_API_KEY)
 MAX_MEMORY_WINDOW = 5
 
 # Retry config for transient Gemini errors (503 overload, 429 rate limit, etc.)
-MAX_RETRIES = 3
-BASE_BACKOFF_SECONDS = 1.5
+MAX_RETRIES = 4
+BASE_BACKOFF_SECONDS = 3.0
 RETRYABLE_STATUS_CODES = {429, 500, 503, 504}
 # ══════════════════════════════════════════════════════════════
 # CONCEPT 1 — BPE-style Tokenizer
@@ -82,7 +82,7 @@ def tokenize_ingredients(ingredient_string: str) -> list[dict]:
 # ══════════════════════════════════════════════════════════════
 # Retry helper — handles transient Gemini errors (503/429/etc.)
 # ══════════════════════════════════════════════════════════════
-def call_gemini_with_retry(prompt: str, model: str = "gemini-2.5-flash"):
+def call_gemini_with_retry(prompt: str, model: str = "gemini-1.5-flash"):
     """
     Calls Gemini with exponential backoff + jitter on retryable errors.
     Raises the final error if all retries are exhausted.
@@ -165,7 +165,7 @@ Rules:
 """
 
     try:
-        response = call_gemini_with_retry(prompt, model="gemini-2.5-flash")
+        response = call_gemini_with_retry(prompt, model="gemini-1.5-flash")
     except genai_errors.APIError as exc:
         status_code = getattr(exc, "code", "unknown")
         raise RuntimeError(
