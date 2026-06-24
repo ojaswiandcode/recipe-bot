@@ -31,18 +31,18 @@ function togglePref(pref, tag) {
 function updateMemoryIndicator() {
     const el = document.getElementById("memoryIndicator");
     el.textContent = activePrefs.size === 0
-        ? "No preferences selected"
-        : `Stored: ${[...activePrefs].join(", ")} — injected into every search`;
+        ? "⬡ No preferences selected"
+        : `⬡ Stored: ${[...activePrefs].join(", ")} — injected into every search`;
 }
 
-// ── Escape helper (recipe text comes from an LLM — never trust it raw) ──
+// ── Escape helper ────────────────────────────────────────────
 function escapeHtml(str) {
     const div = document.createElement("div");
     div.textContent = str ?? "";
     return div.innerHTML;
 }
 
-// ── Example ingredient chips ────────────────────────────────
+// ── Example ingredient chips ─────────────────────────────────
 document.querySelectorAll(".example-chip").forEach(chip => {
     chip.addEventListener("click", () => {
         const input = document.getElementById("ingredientInput");
@@ -52,19 +52,20 @@ document.querySelectorAll(".example-chip").forEach(chip => {
     });
 });
 
-// ── Token rendering ──────────────────────────────────────────
+// ── Token rendering (staggered animation) ───────────────────
 function renderTokens(tokens) {
     const row = document.getElementById("tokensRow");
     row.innerHTML = "";
-    tokens.forEach(t => {
+    tokens.forEach((t, i) => {
         const span = document.createElement("span");
         span.className = `token ${t.color}`;
         span.textContent = `▸${t.text}`;
+        span.style.animationDelay = `${i * 40}ms`;
         row.appendChild(span);
     });
 }
 
-// ── Skeleton loading state ─────────────────────────────────────
+// ── Skeleton loading ──────────────────────────────────────────
 function renderSkeleton() {
     const section = document.getElementById("resultsSection");
     section.className = "results-section";
@@ -73,11 +74,11 @@ function renderSkeleton() {
         const card = document.createElement("div");
         card.className = "skeleton-card";
         card.innerHTML = `
-      <div class="skeleton-line w-60"></div>
-      <div class="skeleton-line w-40"></div>
-      <div class="skeleton-line w-100"></div>
-      <div class="skeleton-line w-90"></div>
-      <div class="skeleton-line w-75"></div>`;
+          <div class="skeleton-line w-60"></div>
+          <div class="skeleton-line w-40"></div>
+          <div class="skeleton-line w-100"></div>
+          <div class="skeleton-line w-90"></div>
+          <div class="skeleton-line w-75"></div>`;
         section.appendChild(card);
     }
 }
@@ -86,7 +87,7 @@ function renderSkeleton() {
 function setStatus(id, state, text) {
     const el = document.getElementById(id);
     el.className = "tool-status " + state;
-    el.innerHTML = state === "running"
+    el.innerHTML = state === "running" || state === "retrying"
         ? `<span class="spinner"></span> ${text}`
         : text;
 }
@@ -100,18 +101,17 @@ async function search(retryCount = 0) {
 
     const btn = document.getElementById("searchBtn");
     btn.disabled = true;
-    btn.innerHTML = '<span class="spinner"></span> Searching...';
+    btn.innerHTML = '<span class="spinner"></span> Searching…';
 
-    // Show UI sections
     document.getElementById("tokenSection").style.display = "block";
     document.getElementById("toolCalls").style.display = "grid";
 
     if (retryCount === 0) {
         renderSkeleton();
-        setStatus("recipeStatus", "running", "Running in parallel...");
-        setStatus("nutritionStatus", "running", "Running in parallel...");
+        setStatus("recipeStatus", "running", "Running in parallel…");
+        setStatus("nutritionStatus", "running", "Running in parallel…");
     } else {
-        setStatus("recipeStatus", "retrying", `High demand — retrying (${retryCount}/${MAX_CLIENT_RETRIES})...`);
+        setStatus("recipeStatus", "retrying", `High demand — retrying (${retryCount}/${MAX_CLIENT_RETRIES})…`);
     }
 
     try {
@@ -124,7 +124,6 @@ async function search(retryCount = 0) {
         const data = await resp.json();
 
         if (!resp.ok) {
-            // Server signals whether this is a transient overload worth retrying
             if (data.retryable && retryCount < MAX_CLIENT_RETRIES) {
                 const delay = 1500 * (retryCount + 1);
                 await new Promise(r => setTimeout(r, delay));
@@ -135,18 +134,13 @@ async function search(retryCount = 0) {
             throw err;
         }
 
-        // Tokens (CONCEPT 1)
         renderTokens(data.tokens || []);
-
-        // Tool statuses (CONCEPT 3)
         setStatus("recipeStatus", "done", "✓ Completed");
-        setStatus("nutritionStatus", data.nutrition_status === "ok" ? "done" : "error",
+        setStatus("nutritionStatus",
+            data.nutrition_status === "ok" ? "done" : "error",
             data.nutrition_status === "ok" ? "✓ Completed" : "Error");
 
-        // Recipes
         renderResults(data.recipes || []);
-
-        // Memory log (CONCEPT 2)
         renderMemoryLog(data.memory || []);
 
     } catch (err) {
@@ -159,7 +153,7 @@ async function search(retryCount = 0) {
     btn.innerHTML = '<i class="ti ti-search"></i> Find Recipes';
 }
 
-// ── Error state with retry action ──────────────────────────────
+// ── Error state ───────────────────────────────────────────────
 function renderError(message, retryable) {
     const section = document.getElementById("resultsSection");
     section.className = "";
@@ -183,44 +177,60 @@ function renderResults(recipes) {
     if (!recipes.length) {
         section.className = "";
         section.innerHTML = `
-      <div class="empty-state">
-        <i class="ti ti-mood-empty" style="font-size:24px;color:var(--text-3);display:block;margin-bottom:8px"></i>
-        No recipes found. Try different ingredients.
-      </div>`;
+        <div class="empty-state">
+          <i class="ti ti-mood-empty"></i>
+          No recipes found. Try different ingredients.
+        </div>`;
         return;
     }
 
-    recipes.forEach(r => {
+    recipes.forEach((r, idx) => {
         const card = document.createElement("div");
         card.className = "recipe-card";
-        const steps = (r.steps || [])
-            .map((s, i) => `${i + 1}. ${escapeHtml(s)}`)
-            .join("<br>");
+        card.style.animationDelay = `${idx * 80}ms`;
+
+        // Build steps with numbered circles
+        const stepsHtml = (r.steps || []).map((s, i) => `
+          <div class="recipe-step">
+            <span class="step-num">${i + 1}</span>
+            <span>${escapeHtml(s)}</span>
+          </div>`).join("");
+
         card.innerHTML = `
-      <div class="recipe-header">
-        <div class="recipe-name">${escapeHtml(r.name)}</div>
-        <span class="recipe-badge ${r.match === 'high' ? 'badge-high' : 'badge-med'}">
-          ${r.match === 'high' ? '● Great match' : '◐ Decent match'}
-        </span>
-      </div>
-      <div class="recipe-meta">
-        <span class="meta-item"><i class="ti ti-clock"></i> ${escapeHtml(r.time)}</span>
-        <span class="meta-item"><i class="ti ti-users"></i> ${escapeHtml(r.servings)} servings</span>
-      </div>
-      <div class="recipe-steps">
-        ${steps}
-      </div>
-      <div class="nutrition-row">
-        <div class="nut-item"><div class="nut-val">${escapeHtml(r.calories)}</div><div class="nut-label">kcal</div></div>
-        <div class="nut-item"><div class="nut-val">${escapeHtml(r.protein)}g</div><div class="nut-label">protein</div></div>
-        <div class="nut-item"><div class="nut-val">${escapeHtml(r.carbs)}g</div><div class="nut-label">carbs</div></div>
-        <div class="nut-item"><div class="nut-val">${escapeHtml(r.fat)}g</div><div class="nut-label">fat</div></div>
-      </div>`;
+          <div class="recipe-header">
+            <div class="recipe-name">${escapeHtml(r.name)}</div>
+            <span class="recipe-badge ${r.match === 'high' ? 'badge-high' : 'badge-med'}">
+              ${r.match === 'high' ? '● Great match' : '◐ Decent match'}
+            </span>
+          </div>
+          <div class="recipe-meta">
+            <span class="meta-item"><i class="ti ti-clock"></i> ${escapeHtml(r.time)}</span>
+            <span class="meta-item"><i class="ti ti-users"></i> ${escapeHtml(String(r.servings))} servings</span>
+          </div>
+          <div class="recipe-steps">${stepsHtml}</div>
+          <div class="nutrition-row">
+            <div class="nut-item">
+              <div class="nut-val">${escapeHtml(String(r.calories))}</div>
+              <div class="nut-label">kcal</div>
+            </div>
+            <div class="nut-item">
+              <div class="nut-val">${escapeHtml(String(r.protein))}g</div>
+              <div class="nut-label">protein</div>
+            </div>
+            <div class="nut-item">
+              <div class="nut-val">${escapeHtml(String(r.carbs))}g</div>
+              <div class="nut-label">carbs</div>
+            </div>
+            <div class="nut-item">
+              <div class="nut-val">${escapeHtml(String(r.fat))}g</div>
+              <div class="nut-label">fat</div>
+            </div>
+          </div>`;
         section.appendChild(card);
     });
 }
 
-// ── Render memory log ─────────────────────────────────────────
+// ── Memory log ────────────────────────────────────────────────
 function renderMemoryLog(memory) {
     const log = document.getElementById("memoryLog");
     const entries = document.getElementById("logEntries");
@@ -240,7 +250,7 @@ async function clearMemory() {
     document.getElementById("memoryLog").style.display = "none";
 }
 
-// ── Enter key ─────────────────────────────────────────────────
+// ── Keyboard / click handlers ─────────────────────────────────
 document.getElementById("searchBtn").addEventListener("click", () => search());
 document.getElementById("ingredientInput").addEventListener("keydown", e => {
     if (e.key === "Enter") search();

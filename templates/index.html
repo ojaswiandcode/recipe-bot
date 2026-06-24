@@ -13,81 +13,107 @@
 
     <div class="app">
 
-        <!-- Header -->
+        <!-- ── Header ─────────────────────────────────────── -->
         <div class="header">
-            <h1><i class="ti ti-soup"></i> Recipe Bot</h1>
-            <p>Enter ingredients — get AI recipes with nutrition info</p>
+            <div class="header-inner">
+                <div class="header-eyebrow">AI Capstone · LLM Concepts Demo</div>
+                <h1>
+                    <span class="header-icon">🍲</span>
+                    Recipe Bot
+                </h1>
+                <p>Enter your ingredients — get AI-generated recipes with live tokenization &amp; nutrition data</p>
+            </div>
         </div>
 
-        <!-- Concept badges -->
+        <!-- ── Concept badges ─────────────────────────────── -->
         <div class="concept-pills">
-            <span class="pill pill-purple"><i class="ti ti-cpu"></i> BPE Tokenization</span>
-            <span class="pill pill-teal"><i class="ti ti-brain"></i> Sliding Window Memory</span>
-            <span class="pill pill-coral"><i class="ti ti-bolt"></i> Parallel Tool Calls</span>
+            <span class="pill pill-purple">
+                <i class="ti ti-cpu"></i> BPE Tokenization
+            </span>
+            <span class="pill pill-teal">
+                <i class="ti ti-brain"></i> Sliding Window Memory
+            </span>
+            <span class="pill pill-coral">
+                <i class="ti ti-bolt"></i> Parallel Tool Calls
+            </span>
         </div>
 
-        <!-- CONCEPT 2: Dietary preferences (session memory) -->
+        <!-- ── CONCEPT 2: Dietary preferences ────────────── -->
         <div class="card">
             <div class="card-title">
-                <i class="ti ti-brain" style="color:#1D9E75"></i>
-                Dietary preferences
-                <span class="sub">(stored in session memory — persists across all searches)</span>
+                <i class="ti ti-brain" style="color:#6B9E6E; font-size:15px;"></i>
+                Dietary Preferences
+                <span class="sub">— stored in session memory, injected into every search</span>
             </div>
             <div class="prefs-grid" id="prefsGrid"></div>
-            <div class="memory-indicator" id="memoryIndicator">No preferences selected</div>
+            <div class="memory-indicator" id="memoryIndicator">⬡ No preferences selected</div>
         </div>
 
-        <!-- Search input -->
+        <!-- ── Search input ────────────────────────────────── -->
         <div class="input-row">
-            <input id="ingredientInput" type="text" placeholder="e.g. chicken, lemon, garlic, spinach" />
+            <input id="ingredientInput" type="text" placeholder="e.g. chicken, lemon, garlic, spinach…" />
             <button class="btn-primary" id="searchBtn">
                 <i class="ti ti-search"></i> Find Recipes
             </button>
         </div>
+
         <div class="example-chips" id="exampleChips">
             <span class="example-label">Try:</span>
-            <button class="example-chip" data-value="chicken, lemon, garlic, spinach">chicken, lemon, garlic,
-                spinach</button>
-            <button class="example-chip" data-value="paneer, tomato, onion, garam masala">paneer, tomato, onion, garam
-                masala</button>
-            <button class="example-chip" data-value="eggs, spinach, feta, toast">eggs, spinach, feta, toast</button>
+            <button class="example-chip" data-value="chicken, lemon, garlic, spinach">
+                chicken, lemon, garlic, spinach
+            </button>
+            <button class="example-chip" data-value="paneer, tomato, onion, garam masala">
+                paneer, tomato, onion, garam masala
+            </button>
+            <button class="example-chip" data-value="eggs, spinach, feta, toast">
+                eggs, spinach, feta, toast
+            </button>
         </div>
 
-        <!-- CONCEPT 1: Token display -->
+        <!-- ── CONCEPT 1: Token display ───────────────────── -->
         <div id="tokenSection" class="info-box" style="display:none">
             <div class="info-label">
-                <i class="ti ti-cpu" style="color:#534AB7"></i>
-                BPE tokenization of your ingredients
+                <i class="ti ti-cpu" style="color:#5A3D7A; font-size:14px;"></i>
+                BPE Tokenization of your ingredients
             </div>
             <div class="tokens-row" id="tokensRow"></div>
         </div>
 
-        <!-- CONCEPT 3: Parallel tool call status -->
+        <!-- ── CONCEPT 3: Parallel tool call status ─────────── -->
         <div id="toolCalls" class="tool-calls" style="display:none">
             <div class="tool-card">
-                <div class="tool-title"><i class="ti ti-api" style="color:#1D9E75"></i> Recipe Search (Gemini)</div>
-                <div class="tool-status" id="recipeStatus" aria-live="polite">Waiting...</div>
+                <div class="tool-title">
+                    <i class="ti ti-sparkles" style="color:#6B9E6E; font-size:13px;"></i>
+                    Recipe Search · Gemini
+                </div>
+                <div class="tool-status" id="recipeStatus" aria-live="polite">Waiting…</div>
             </div>
             <div class="tool-card">
-                <div class="tool-title"><i class="ti ti-report-analytics" style="color:#D85A30"></i> Nutrition API</div>
-                <div class="tool-status" id="nutritionStatus" aria-live="polite">Waiting...</div>
+                <div class="tool-title">
+                    <i class="ti ti-report-analytics" style="color:#C4461A; font-size:13px;"></i>
+                    Nutrition API
+                </div>
+                <div class="tool-status" id="nutritionStatus" aria-live="polite">Waiting…</div>
             </div>
         </div>
 
-        <!-- Results -->
+        <!-- ── Results ─────────────────────────────────────── -->
         <div id="resultsSection" aria-live="polite">
             <div class="empty-state" id="initialEmptyState">
-                <i class="ti ti-chef-hat"
-                    style="font-size:28px;color:var(--text-3);display:block;margin-bottom:8px"></i>
-                Add a few ingredients above and hit search to see recipes, live tokenization, and tool calls in action.
+                <i class="ti ti-chef-hat"></i>
+                Add a few ingredients above and hit Search to see recipes,<br>
+                live tokenization, and parallel tool calls in action.
             </div>
         </div>
 
-        <!-- Memory log -->
+        <!-- ── Memory log ──────────────────────────────────── -->
         <div id="memoryLog" class="info-box" style="display:none">
             <div class="info-label">
+                <i class="ti ti-clock-history" style="color:#6B9E6E; font-size:14px;"></i>
                 Session memory log — sliding window (max 5)
-                <button class="btn-clear" onclick="clearMemory()">Clear</button>
+                <button class="btn-clear" onclick="clearMemory()">
+                    <i class="ti ti-trash" style="font-size:10px;"></i> Clear
+                </button>
             </div>
             <div id="logEntries"></div>
         </div>
