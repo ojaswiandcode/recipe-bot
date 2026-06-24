@@ -1,0 +1,609 @@
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --bg: #f0ede8;
+    --surface: #ffffff;
+    --surface-2: #f5f5f3;
+    --border: rgba(0, 0, 0, 0.12);
+    --border-strong: rgba(0, 0, 0, 0.25);
+    --text: #1a1a1a;
+    --text-2: #555;
+    --text-3: #888;
+    --radius: 8px;
+    --radius-lg: 12px;
+}
+
+body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+}
+
+.app {
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+/* Header */
+.header h1 {
+    font-size: 22px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.header h1 i {
+    color: #534AB7;
+}
+
+.header p {
+    font-size: 13px;
+    color: var(--text-2);
+    margin-top: 4px;
+}
+
+/* Concept pills */
+.concept-pills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.pill {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 100px;
+    border: 0.5px solid;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.pill i {
+    font-size: 12px;
+}
+
+.pill-purple {
+    background: #EEEDFE;
+    color: #3C3489;
+    border-color: #AFA9EC;
+}
+
+.pill-teal {
+    background: #E1F5EE;
+    color: #085041;
+    border-color: #5DCAA5;
+}
+
+.pill-coral {
+    background: #FAECE7;
+    color: #712B13;
+    border-color: #F0997B;
+}
+
+/* Card */
+.card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem;
+}
+
+.card-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-2);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.sub {
+    font-weight: 400;
+    color: var(--text-3);
+}
+
+/* Preference tags */
+.prefs-grid {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.pref-tag {
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    border: 0.5px solid var(--border);
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+}
+
+.pref-tag:hover {
+    border-color: var(--border-strong);
+}
+
+.pref-tag.active {
+    background: #EEEDFE;
+    color: #3C3489;
+    border-color: #AFA9EC;
+    font-weight: 500;
+}
+
+.memory-indicator {
+    font-size: 11px;
+    color: var(--text-3);
+    margin-top: 10px;
+    font-family: monospace;
+}
+
+/* Input row */
+.input-row {
+    display: flex;
+    gap: 8px;
+}
+
+.input-row input {
+    flex: 1;
+    height: 44px;
+    padding: 0 14px;
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s;
+}
+
+.input-row input:focus {
+    border-color: #7F77DD;
+    box-shadow: 0 0 0 3px rgba(127, 119, 221, 0.12);
+}
+
+.btn-primary {
+    height: 44px;
+    padding: 0 18px;
+    border-radius: var(--radius);
+    border: 0.5px solid #AFA9EC;
+    background: #EEEDFE;
+    color: #3C3489;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s;
+    white-space: nowrap;
+}
+
+.btn-primary:hover {
+    background: #CECBF6;
+}
+
+.btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Example chips */
+.example-chips {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: -4px;
+}
+
+.example-label {
+    font-size: 11px;
+    color: var(--text-3);
+}
+
+.example-chip {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 100px;
+    background: transparent;
+    border: 0.5px dashed var(--border-strong);
+    color: var(--text-2);
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.example-chip:hover {
+    background: var(--surface-2);
+    border-style: solid;
+    color: var(--text);
+}
+
+/* Info boxes (token + memory log) */
+.info-box {
+    background: var(--surface-2);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+}
+
+.info-label {
+    font-size: 12px;
+    color: var(--text-2);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* Tokens */
+.tokens-row {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+.token {
+    padding: 3px 9px;
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.tok-0 {
+    background: #FAECE7;
+    color: #712B13;
+}
+
+.tok-1 {
+    background: #E1F5EE;
+    color: #085041;
+}
+
+.tok-2 {
+    background: #EEEDFE;
+    color: #3C3489;
+}
+
+.tok-3 {
+    background: #FAEEDA;
+    color: #633806;
+}
+
+.tok-4 {
+    background: #EAF3DE;
+    color: #27500A;
+}
+
+/* Tool call cards */
+.tool-calls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.tool-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+}
+
+.tool-title {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-2);
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.tool-status {
+    font-size: 12px;
+    color: var(--text-3);
+}
+
+.tool-status.running {
+    color: #1D9E75;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.tool-status.retrying {
+    color: #B5650C;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.tool-status.done {
+    color: #3B6D11;
+    font-weight: 500;
+}
+
+.tool-status.error {
+    color: #A32D2D;
+}
+
+/* Recipe cards */
+.results-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.recipe-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem;
+}
+
+.recipe-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+    gap: 8px;
+}
+
+.recipe-name {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.recipe-badge {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 100px;
+    white-space: nowrap;
+}
+
+.badge-high {
+    background: #EAF3DE;
+    color: #27500A;
+}
+
+.badge-med {
+    background: #FAEEDA;
+    color: #633806;
+}
+
+.recipe-meta {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 10px;
+}
+
+.meta-item {
+    font-size: 13px;
+    color: var(--text-2);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.recipe-steps {
+    font-size: 13px;
+    color: var(--text-2);
+    line-height: 1.7;
+}
+
+.nutrition-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 0.5px solid var(--border);
+}
+
+.nut-item {
+    text-align: center;
+}
+
+.nut-val {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.nut-label {
+    font-size: 10px;
+    color: var(--text-3);
+    margin-top: 2px;
+}
+
+/* Memory log */
+.log-entry {
+    font-size: 11px;
+    color: var(--text-3);
+    font-family: monospace;
+    margin-bottom: 3px;
+}
+
+.btn-clear {
+    margin-left: auto;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border-strong);
+    background: transparent;
+    cursor: pointer;
+    color: var(--text-2);
+}
+
+.btn-clear:hover {
+    background: var(--surface);
+}
+
+/* Spinner */
+.spinner {
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    border: 2px solid rgba(0, 0, 0, 0.1);
+    border-top-color: #1D9E75;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Skeleton loading cards */
+.skeleton-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem;
+}
+
+.skeleton-line {
+    height: 12px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--surface-2) 25%, #eceae5 37%, var(--surface-2) 63%);
+    background-size: 400% 100%;
+    animation: shimmer 1.4s ease infinite;
+}
+
+.skeleton-line.w-60 {
+    width: 60%;
+    height: 16px;
+    margin-bottom: 12px;
+}
+
+.skeleton-line.w-40 {
+    width: 40%;
+    margin-bottom: 14px;
+}
+
+.skeleton-line.w-100 {
+    width: 100%;
+    margin-bottom: 8px;
+}
+
+.skeleton-line.w-90 {
+    width: 90%;
+    margin-bottom: 8px;
+}
+
+.skeleton-line.w-75 {
+    width: 75%;
+    margin-bottom: 8px;
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: 100% 0;
+    }
+
+    100% {
+        background-position: -100% 0;
+    }
+}
+
+/* Error state with retry */
+.error-state {
+    text-align: center;
+    padding: 2rem 1.5rem;
+    background: var(--surface);
+    border: 0.5px solid #F0997B;
+    border-radius: var(--radius-lg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.error-state .error-icon {
+    font-size: 24px;
+    color: #A32D2D;
+}
+
+.error-state .error-text {
+    font-size: 13px;
+    color: var(--text-2);
+    max-width: 420px;
+}
+
+.btn-retry {
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: var(--radius);
+    border: 0.5px solid #AFA9EC;
+    background: #EEEDFE;
+    color: #3C3489;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s;
+}
+
+.btn-retry:hover {
+    background: #CECBF6;
+}
+
+/* Empty / error */
+.empty-state {
+    text-align: center;
+    padding: 2.5rem;
+    color: var(--text-3);
+    font-size: 14px;
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+}
+
+@media (max-width: 480px) {
+    .tool-calls {
+        grid-template-columns: 1fr;
+    }
+
+    .nutrition-row {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .spinner,
+    .skeleton-line {
+        animation: none;
+    }
+
+    .skeleton-line {
+        background: var(--surface-2);
+    }
+}
+
+/* Visible keyboard focus */
+.pref-tag:focus-visible,
+.example-chip:focus-visible,
+.btn-primary:focus-visible,
+.btn-retry:focus-visible,
+.btn-clear:focus-visible {
+    outline: 2px solid #7F77DD;
+    outline-offset: 2px;
+}
